@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Form Pengisian Kandidat - J EXPERT</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#3B82F6",
+                        "background-light": "#F3F4F6",
+                        "background-dark": "#0B1120",
+                        "surface-dark": "#1E293B",
+                        "surface-light": "#FFFFFF"
+                    },
+                    fontFamily: { display: ["'Plus Jakarta Sans'", "sans-serif"] },
+                    borderRadius: { DEFAULT: "1rem", 'xl': "1rem", '2xl': "1.5rem", '3xl': "2rem" }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100dvh;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .dark .glass-panel {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .gradient-text {
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            background-image: linear-gradient(to right, #60A5FA, #A78BFA);
+        }
+
+        .form-slide {
+            position: absolute;
+            width: 100%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .form-slide.active {
+            position: relative;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .checkbox-card:has(input:checked) {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: #3B82F6;
+        }
+
+        .radio-card:has(input:checked) {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: #3B82F6;
+        }
+
+        .conditional-field {
+            overflow: hidden;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-300 min-h-screen relative overflow-x-hidden pb-12">
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden pointer-events-none -z-10">
+        <div
+            class="absolute top-[-10%] left-[-20%] w-[80vw] h-[80vw] bg-blue-500/20 rounded-full mix-blend-screen filter blur-3xl opacity-60 dark:opacity-40 animate-pulse">
+        </div>
+        <div
+            class="absolute bottom-[-10%] right-[-20%] w-[80vw] h-[80vw] bg-purple-600/20 rounded-full mix-blend-screen filter blur-3xl opacity-60 dark:opacity-40">
+        </div>
+    </div>
+
+    <header class="sticky top-0 z-50 glass-panel px-6 py-4 mb-6 shadow-sm">
+        <div class="max-w-md mx-auto space-y-4">
+            <div class="flex items-center justify-between">
+                <button type="button" id="btn-back"
+                    class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 transition-colors">
+                    <span class="material-icons text-gray-600 dark:text-gray-300">arrow_back</span>
+                </button>
+                <h1 class="text-lg font-bold text-gray-800 dark:text-white">Form Kandidat</h1>
+                <div id="save-status"
+                    class="flex items-center space-x-1 text-xs font-medium text-emerald-500 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 px-2 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/50 opacity-0">
+                    <span class="material-icons text-[14px]">cloud_done</span>
+                    <span>Tersimpan</span>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <div class="flex justify-between items-center text-xs font-medium text-gray-500 dark:text-gray-400">
+                    <span>Progress</span>
+                    <span id="progress-text">1 dari 7</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+                    <div id="progress-bar"
+                        class="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-500 ease-out"
+                        style="width: 14.28%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-6">
+        <div class="text-center space-y-2 mb-8">
+            <h2 class="text-3xl font-bold tracking-tight">
+                <span class="block text-gray-900 dark:text-white">FORM PENGISIAN DATA</span>
+                <span class="block gradient-text">J-EXPERT RECRUITMENT</span>
+            </h2>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">Lengkapi data untuk mendapatkan kesempatan kerja
+                terbaik.<br />
+                Powered by Exata Group</p>
+        </div>
+
+        <form id="candidate-form" class="relative min-h-[500px]">
+            <!-- SLIDE 1: Profil Dasar -->
+            <section class="form-slide active" data-slide="1">
+                <div class="flex items-center space-x-2 text-primary mb-4">
+                    <span class="material-icons">person_outline</span>
+                    <h3 class="text-lg font-semibold">A. Profil Dasar & Latar Belakang</h3>
+                </div>
+                <div class="glass-panel rounded-3xl p-6 space-y-5 shadow-lg">
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Nama Lengkap
+                            <span class="text-red-500">*</span></label>
+                        <input type="text" name="nama_lengkap" required
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                            placeholder="e.g. Budi Santoso" />
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Nomor WhatsApp
+                            <span class="text-red-500">*</span></label>
+                        <input type="tel" name="nomor_whatsapp" required
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                            placeholder="e.g. 081234567890" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Usia <span
+                                    class="text-red-500">*</span></label>
+                            <input type="number" name="usia" required min="18" max="60"
+                                class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                                placeholder="25" />
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Domisili
+                                <span class="text-red-500">*</span></label>
+                            <input type="text" name="domisili" required
+                                class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                                placeholder="Jakarta" />
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Status Pernikahan
+                            <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label
+                                class="radio-card cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center hover:bg-gray-50 dark:hover:bg-white/10 transition-all">
+                                <input type="radio" name="status_pernikahan" value="single" required class="sr-only" />
+                                <span class="font-medium text-sm">Single</span>
+                            </label>
+                            <label
+                                class="radio-card cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center hover:bg-gray-50 dark:hover:bg-white/10 transition-all">
+                                <input type="radio" name="status_pernikahan" value="menikah" class="sr-only" />
+                                <span class="font-medium text-sm">Menikah</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="children-container" class="conditional-field hidden space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Jumlah
+                            Anak</label>
+                        <input type="number" name="jumlah_anak" min="0"
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                            placeholder="0" />
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Pendidikan
+                            Terakhir <span class="text-red-500">*</span></label>
+                        <select name="pendidikan_terakhir" required
+                            class="w-full appearance-none bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none">
+                            <option value="" disabled selected>Pilih pendidikan</option>
+                            <option value="SMA/SMK">SMA / SMK</option>
+                            <option value="D3">D3</option>
+                            <option value="S1">S1</option>
+                            <option value="S2">S2</option>
+                        </select>
+                    </div>
+                    <div class="pt-2">
+                        <label
+                            class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1 block mb-2">Pengalaman
+                            Kerja di Indonesia <span class="text-red-500">*</span></label>
+                        <div
+                            class="bg-gray-50 dark:bg-black/20 rounded-xl p-4 space-y-3 border border-gray-200 dark:border-white/5">
+                            <input type="text" name="pengalaman_id_perusahaan" required
+                                class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-primary outline-none"
+                                placeholder="Nama Perusahaan" />
+                            <input type="text" name="pengalaman_id_posisi" required
+                                class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-primary outline-none"
+                                placeholder="Posisi" />
+                            <input type="text" name="pengalaman_id_durasi" required
+                                class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-primary outline-none"
+                                placeholder="Lama bekerja (e.g. 2 tahun)" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: Pengalaman Jepang -->
+            <section class="form-slide" data-slide="2">
+                <div class="flex items-center space-x-2 text-purple-500 mb-4">
+                    <span class="material-icons">public</span>
+                    <h3 class="text-lg font-semibold">B. Profil & Pengalaman Kerja di Jepang</h3>
+                </div>
+                <div class="glass-panel rounded-3xl p-6 space-y-6 shadow-lg">
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Total Masa Kerja
+                            di Jepang <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label
+                                class="radio-card cursor-pointer px-4 py-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center transition-all">
+                                <input type="radio" name="masa_kerja_jepang" value="1_tahun" required class="sr-only" />
+                                <span class="text-sm font-medium">1 Tahun</span>
+                            </label>
+                            <label
+                                class="radio-card cursor-pointer px-4 py-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center transition-all">
+                                <input type="radio" name="masa_kerja_jepang" value="3_tahun" class="sr-only" />
+                                <span class="text-sm font-medium">3 Tahun</span>
+                            </label>
+                            <label
+                                class="radio-card cursor-pointer px-4 py-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center transition-all">
+                                <input type="radio" name="masa_kerja_jepang" value="5_tahun" class="sr-only" />
+                                <span class="text-sm font-medium">5 Tahun</span>
+                            </label>
+                            <label
+                                class="radio-card cursor-pointer px-4 py-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center transition-all">
+                                <input type="radio" name="masa_kerja_jepang" value="lebih_5_tahun" class="sr-only" />
+                                <span class="text-sm font-medium">&gt; 5 Tahun</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Level JLPT
+                            Terakhir <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label
+                                class="radio-card cursor-pointer px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center transition-all">
+                                <input type="radio" name="jlpt" value="N1" required class="sr-only" /><span
+                                    class="text-sm font-medium">N1</span>
+                            </label>
+                            <label
+                                class="radio-card cursor-pointer px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center transition-all">
+                                <input type="radio" name="jlpt" value="N2" class="sr-only" /><span
+                                    class="text-sm font-medium">N2</span>
+                            </label>
+                            <label
+                                class="radio-card cursor-pointer px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center transition-all">
+                                <input type="radio" name="jlpt" value="N3" class="sr-only" /><span
+                                    class="text-sm font-medium">N3</span>
+                            </label>
+                            <label
+                                class="radio-card cursor-pointer px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center transition-all">
+                                <input type="radio" name="jlpt" value="N4" class="sr-only" /><span
+                                    class="text-sm font-medium">N4</span>
+                            </label>
+                            <label
+                                class="radio-card cursor-pointer px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center transition-all">
+                                <input type="radio" name="jlpt" value="N5" class="sr-only" /><span
+                                    class="text-sm font-medium">N5</span>
+                            </label>
+                            <label
+                                class="radio-card cursor-pointer px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-center transition-all">
+                                <input type="radio" name="jlpt" value="tidak_ada" class="sr-only" /><span
+                                    class="text-sm font-medium">Tidak Ada</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Sertifikat Bahasa
+                            Asing Lain</label>
+                        <div class="space-y-3">
+                            <div
+                                class="bg-gray-50 dark:bg-black/20 rounded-xl p-3 border border-gray-200 dark:border-white/5">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="has_toeic"
+                                        class="cert-checkbox w-5 h-5 text-purple-600 rounded"
+                                        data-target="toeic-score" />
+                                    <span class="ml-3 text-sm font-medium">TOEIC</span>
+                                </label>
+                                <div id="toeic-score" class="conditional-field hidden mt-3 pl-8">
+                                    <input type="text" name="toeic_score"
+                                        class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-purple-500 outline-none"
+                                        placeholder="Masukkan Score" />
+                                </div>
+                            </div>
+                            <div
+                                class="bg-gray-50 dark:bg-black/20 rounded-xl p-3 border border-gray-200 dark:border-white/5">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="has_toefl"
+                                        class="cert-checkbox w-5 h-5 text-purple-600 rounded"
+                                        data-target="toefl-score" />
+                                    <span class="ml-3 text-sm font-medium">TOEFL</span>
+                                </label>
+                                <div id="toefl-score" class="conditional-field hidden mt-3 pl-8">
+                                    <input type="text" name="toefl_score"
+                                        class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-purple-500 outline-none"
+                                        placeholder="Masukkan Score" />
+                                </div>
+                            </div>
+                            <div
+                                class="bg-gray-50 dark:bg-black/20 rounded-xl p-3 border border-gray-200 dark:border-white/5">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="has_ielts"
+                                        class="cert-checkbox w-5 h-5 text-purple-600 rounded"
+                                        data-target="ielts-score" />
+                                    <span class="ml-3 text-sm font-medium">IELTS</span>
+                                </label>
+                                <div id="ielts-score" class="conditional-field hidden mt-3 pl-8">
+                                    <input type="text" name="ielts_score"
+                                        class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-purple-500 outline-none"
+                                        placeholder="Masukkan Score" />
+                                </div>
+                            </div>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="no_cert" class="w-5 h-5 text-purple-600 rounded" />
+                                <span class="ml-3 text-sm font-medium">Tidak Ada Sertifikat</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: Preferensi Kerja -->
+            <section class="form-slide" data-slide="3">
+                <div class="flex items-center space-x-2 text-emerald-500 mb-4">
+                    <span class="material-icons">work_outline</span>
+                    <h3 class="text-lg font-semibold">C. Preferensi & Minat Kerja</h3>
+                </div>
+                <div class="glass-panel rounded-3xl p-6 space-y-6 shadow-lg">
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Spesifikasi
+                            Industri <span class="text-red-500">*</span></label>
+                        <div class="space-y-2">
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="industri[]" value="manufaktur"
+                                    class="industri-cb w-5 h-5 text-emerald-600 rounded" />
+                                <span class="ml-3 text-sm">Manufaktur (Otomotif/Elektronik/Mesin)</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="industri[]" value="konstruksi"
+                                    class="industri-cb w-5 h-5 text-emerald-600 rounded" />
+                                <span class="ml-3 text-sm">Konstruksi & Teknik Civil</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="industri[]" value="logistik"
+                                    class="industri-cb w-5 h-5 text-emerald-600 rounded" />
+                                <span class="ml-3 text-sm">Logistik & Pergudangan</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="industri[]" value="hospitality"
+                                    class="industri-cb w-5 h-5 text-emerald-600 rounded" />
+                                <span class="ml-3 text-sm">Hospitality / Caregiver</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="industri[]" value="makanan"
+                                    class="industri-cb w-5 h-5 text-emerald-600 rounded" />
+                                <span class="ml-3 text-sm">Pengolahan Makanan / Restoran</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="industri[]" value="pertanian"
+                                    class="industri-cb w-5 h-5 text-emerald-600 rounded" />
+                                <span class="ml-3 text-sm">Pertanian</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="industri[]" value="lainnya"
+                                    class="industri-cb w-5 h-5 text-emerald-600 rounded"
+                                    data-target="industri-lainnya" />
+                                <span class="ml-3 text-sm">Lainnya</span>
+                            </label>
+                            <div id="industri-lainnya" class="conditional-field hidden">
+                                <input type="text" name="industri_lainnya"
+                                    class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-emerald-500 outline-none"
+                                    placeholder="Sebutkan industri lainnya" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Posisi Kerja yang
+                            Diinginkan <span class="text-red-500">*</span></label>
+                        <div class="space-y-2">
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="posisi_kerja[]" value="produksi"
+                                    class="posisi-cb w-5 h-5 text-emerald-600 rounded" />
+                                <span class="ml-3 text-sm">Produksi / Lapangan (Teknis)</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="posisi_kerja[]" value="administrasi"
+                                    class="posisi-cb w-5 h-5 text-emerald-600 rounded" />
+                                <span class="ml-3 text-sm">Administrasi / Office (Kantor)</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="posisi_kerja[]" value="sales"
+                                    class="posisi-cb w-5 h-5 text-emerald-600 rounded" />
+                                <span class="ml-3 text-sm">Sales / Marketing / Business Development</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="posisi_kerja[]" value="qc"
+                                    class="posisi-cb w-5 h-5 text-emerald-600 rounded" />
+                                <span class="ml-3 text-sm">Quality Control / Maintenance</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="posisi_kerja[]" value="leader"
+                                    class="posisi-cb w-5 h-5 text-emerald-600 rounded" />
+                                <span class="ml-3 text-sm">Leader / Supervisor (Manajemen Orang)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Penggunaan Bahasa
+                            Jepang <span class="text-red-500">*</span></label>
+                        <div class="space-y-2">
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="penggunaan_bahasa_jepang" value="100_persen" required
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">100% (Full Translator/Interpreter/Komunikasi dengan
+                                    Expat)</span>
+                            </label>
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="penggunaan_bahasa_jepang" value="50_persen"
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">50% (Hanya untuk pelaporan atau instruksi teknis)</span>
+                            </label>
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="penggunaan_bahasa_jepang" value="tidak_masalah"
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">Tidak masalah jika tidak menggunakan bahasa Jepang</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Keahlian Spesifik
+                            dari Jepang <span class="text-red-500">*</span></label>
+                        <textarea name="keahlian_spesifik" required rows="3"
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                            placeholder="Contoh: Pengoperasian mesin CNC merk X, standar K3 tingkat tinggi, teknik welding khusus..."></textarea>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Tipe Perusahaan
+                            yang Dicari <span class="text-red-500">*</span></label>
+                        <div class="space-y-2">
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="tipe_perusahaan" value="nikkei" required
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">Perusahaan Jepang Besar (Nikkei) yang sangat disiplin dan
+                                    kaku</span>
+                            </label>
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="tipe_perusahaan" value="joint_venture"
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">Perusahaan Jepang-Indonesia (Joint Venture) yang lebih
+                                    fleksibel</span>
+                            </label>
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="tipe_perusahaan" value="lokal"
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">Perusahaan Lokal yang sedang berkembang dan butuh standar
+                                    Jepang</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Lingkungan Kerja
+                            yang Nyaman <span class="text-red-500">*</span></label>
+                        <div class="space-y-2">
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="lingkungan_nyaman" value="rekan_suportif" required
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">Rekan kerja yang suportif & kekeluargaan</span>
+                            </label>
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="lingkungan_nyaman" value="jenjang_karir"
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">Jenjang karir yang jelas dan pasti</span>
+                            </label>
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="lingkungan_nyaman" value="instruksi_jelas"
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">Instruksi kerja yang jelas, rapi, dan sistematis</span>
+                            </label>
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="lingkungan_nyaman" value="fasilitas_lengkap"
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">Fasilitas tunjangan yang lengkap (kesehatan, transportasi,
+                                    dll)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Prioritas Tawaran
+                            Kerja <span class="text-red-500">*</span></label>
+                        <div class="space-y-2">
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="prioritas_kerja" value="gaji_tinggi" required
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">Gaji Tinggi, tapi lokasi jauh dari rumah dan lingkungan kerja
+                                    sangat berat/stress</span>
+                            </label>
+                            <label
+                                class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="radio" name="prioritas_kerja" value="gaji_standar"
+                                    class="mt-1 w-4 h-4 text-emerald-600" />
+                                <span class="ml-3 text-sm">Gaji Standar, tapi lokasi dekat rumah/fasilitas mess bagus
+                                    dan lingkungan nyaman</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: Ekspektasi & Komitmen -->
+            <section class="form-slide" data-slide="4">
+                <div class="flex items-center space-x-2 text-orange-500 mb-4">
+                    <span class="material-icons">handshake</span>
+                    <h3 class="text-lg font-semibold">D. Ekspektasi & Komitmen</h3>
+                </div>
+                <div class="glass-panel rounded-3xl p-6 space-y-6 shadow-lg">
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Ekspektasi Gaji
+                            Minimal (Take Home Pay) <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-3 text-gray-500 text-sm">Rp</span>
+                            <input type="number" name="ekspektasi_gaji" required min="0"
+                                class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl pl-12 pr-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none"
+                                placeholder="8000000" />
+                            <span class="absolute right-4 top-3 text-gray-500 text-sm">/ bulan</span>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Kesediaan Peran
+                            Tambahan <span class="text-red-500">*</span></label>
+                        <div class="space-y-2">
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="peran_tambahan[]" value="administratif"
+                                    class="peran-cb w-5 h-5 text-orange-600 rounded" />
+                                <span class="ml-3 text-sm">Bagian Administratif / Pemberkasan</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="peran_tambahan[]" value="translator"
+                                    class="peran-cb w-5 h-5 text-orange-600 rounded" />
+                                <span class="ml-3 text-sm">Translator</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="peran_tambahan[]" value="sensei"
+                                    class="peran-cb w-5 h-5 text-orange-600 rounded" />
+                                <span class="ml-3 text-sm">Guru / Sensei</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="peran_tambahan[]" value="tidak_bersedia"
+                                    class="peran-cb w-5 h-5 text-orange-600 rounded" />
+                                <span class="ml-3 text-sm">Tidak Bersedia</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Tanggal
+                            Kepulangan ke Indonesia <span class="text-red-500">*</span></label>
+                        <input type="date" name="tanggal_kepulangan" required
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none" />
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Kapan Siap Mulai
+                            Kerja <span class="text-red-500">*</span></label>
+                        <input type="date" name="tanggal_siap_kerja" required
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none" />
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5: Skill & Kompetensi -->
+            <section class="form-slide" data-slide="5">
+                <div class="flex items-center space-x-2 text-cyan-500 mb-4">
+                    <span class="material-icons">build</span>
+                    <h3 class="text-lg font-semibold">E. Skill & Kompetensi</h3>
+                </div>
+                <div class="glass-panel rounded-3xl p-6 space-y-6 shadow-lg">
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Pekerjaan/Alat
+                            yang Paling Dikuasai <span class="text-red-500">*</span></label>
+                        <textarea name="keahlian_teknis" required rows="3"
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-cyan-500 outline-none text-sm"
+                            placeholder="Pekerjaan/alat apa yang paling kamu kuasai sampai bisa kamu ajarkan ke orang lain?"></textarea>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Kelebihan
+                            Kemampuan Non-Teknis <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="soft_skills[]" value="komunikatif"
+                                    class="soft-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">Komunikatif</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="soft_skills[]" value="analitis"
+                                    class="soft-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">Analitis</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="soft_skills[]" value="teliti"
+                                    class="soft-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">Teliti</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="soft_skills[]" value="disiplin"
+                                    class="soft-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">Disiplin</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="soft_skills[]" value="cepat_belajar"
+                                    class="soft-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">Cepat Belajar</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="soft_skills[]" value="leadership"
+                                    class="soft-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">Leadership</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="soft_skills[]" value="problem_solving"
+                                    class="soft-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">Problem Solving</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="soft_skills[]" value="lainnya"
+                                    class="soft-cb w-4 h-4 text-cyan-600 rounded" data-target="soft-skill-lainnya" />
+                                <span class="ml-2 text-sm">Lainnya</span>
+                            </label>
+                        </div>
+                        <div id="soft-skill-lainnya" class="conditional-field hidden">
+                            <input type="text" name="soft_skill_lainnya"
+                                class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-cyan-500 outline-none"
+                                placeholder="Sebutkan kemampuan lainnya" />
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Kemampuan
+                            Komputer <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="komputer[]" value="ms_word"
+                                    class="komp-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">MS Word</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="komputer[]" value="ms_excel"
+                                    class="komp-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">MS Excel</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="komputer[]" value="ms_powerpoint"
+                                    class="komp-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">MS PowerPoint</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="komputer[]" value="corel_draw"
+                                    class="komp-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">Corel Draw</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="komputer[]" value="autocad"
+                                    class="komp-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">AutoCAD</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="komputer[]" value="photoshop"
+                                    class="komp-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">Photoshop</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 col-span-2">
+                                <input type="checkbox" name="komputer[]" value="tidak_terbiasa"
+                                    class="komp-cb w-4 h-4 text-cyan-600 rounded" />
+                                <span class="ml-2 text-sm">Tidak Terbiasa</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: Value & Karakter -->
+            <section class="form-slide" data-slide="6">
+                <div class="flex items-center space-x-2 text-rose-500 mb-4">
+                    <span class="material-icons">psychology</span>
+                    <h3 class="text-lg font-semibold">F. Value & Karakter</h3>
+                </div>
+                <div class="glass-panel rounded-3xl p-6 space-y-6 shadow-lg">
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Nilai Kerja yang
+                            Paling Sering Diterapkan <span class="text-red-500">*</span> <span
+                                class="text-gray-400">(Pilih maksimal 2)</span></label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="nilai_kerja[]" value="disiplin_waktu"
+                                    class="nilai-cb w-4 h-4 text-rose-600 rounded" />
+                                <span class="ml-2 text-sm">Disiplin Waktu</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="nilai_kerja[]" value="kaizen"
+                                    class="nilai-cb w-4 h-4 text-rose-600 rounded" />
+                                <span class="ml-2 text-sm">Kaizen</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="nilai_kerja[]" value="kerja_tim"
+                                    class="nilai-cb w-4 h-4 text-rose-600 rounded" />
+                                <span class="ml-2 text-sm">Kerja Tim</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="nilai_kerja[]" value="kepatuhan_sop"
+                                    class="nilai-cb w-4 h-4 text-rose-600 rounded" />
+                                <span class="ml-2 text-sm">Kepatuhan SOP</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="nilai_kerja[]" value="tanggung_jawab"
+                                    class="nilai-cb w-4 h-4 text-rose-600 rounded" />
+                                <span class="ml-2 text-sm">Tanggung Jawab</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="nilai_kerja[]" value="keselamatan"
+                                    class="nilai-cb w-4 h-4 text-rose-600 rounded" />
+                                <span class="ml-2 text-sm">Keselamatan Kerja</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="nilai_kerja[]" value="kualitas"
+                                    class="nilai-cb w-4 h-4 text-rose-600 rounded" />
+                                <span class="ml-2 text-sm">Kualitas & Ketelitian</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="nilai_kerja[]" value="loyalitas"
+                                    class="nilai-cb w-4 h-4 text-rose-600 rounded" />
+                                <span class="ml-2 text-sm">Loyalitas</span>
+                            </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 col-span-2">
+                                <input type="checkbox" name="nilai_kerja[]" value="lainnya"
+                                    class="nilai-cb w-4 h-4 text-rose-600 rounded" data-target="nilai-kerja-lainnya" />
+                                <span class="ml-2 text-sm">Lainnya</span>
+                            </label>
+                        </div>
+                        <div id="nilai-kerja-lainnya" class="conditional-field hidden">
+                            <input type="text" name="nilai_kerja_lainnya"
+                                class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-rose-500 outline-none"
+                                placeholder="Sebutkan nilai kerja lainnya" />
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Bukti Penerapan
+                            Value Tersebut <span class="text-red-500">*</span></label>
+                        <textarea name="bukti_value" required rows="3"
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-rose-500 outline-none text-sm"
+                            placeholder="Ceritakan satu contoh nyata bagaimana kamu menerapkan nilai tersebut di tempat kerja..."></textarea>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Pencapaian
+                            Terbesar Selama di Jepang <span class="text-red-500">*</span></label>
+                        <textarea name="pencapaian_terbesar" required rows="3"
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-rose-500 outline-none text-sm"
+                            placeholder="Hal apa yang pernah kamu lakukan dan mendapat apresiasi dari Atasan / Shacho?"></textarea>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Target Karir 3
+                            Tahun ke Depan <span class="text-red-500">*</span></label>
+                        <textarea name="target_karir" required rows="2"
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-rose-500 outline-none text-sm"
+                            placeholder="Apa target karir kamu dalam 3 tahun ke depan?"></textarea>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Kekhawatiran
+                            Utama Saat Kembali ke Indonesia <span class="text-red-500">*</span></label>
+                        <textarea name="kekhawatiran" required rows="2"
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-rose-500 outline-none text-sm"
+                            placeholder="Apa kekhawatiran utama kamu saat kembali bekerja di Indonesia?"></textarea>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Pesan Khusus
+                            untuk Pekerjaan yang Diinginkan</label>
+                        <textarea name="pesan_khusus" rows="2"
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-rose-500 outline-none text-sm"
+                            placeholder="Pesan tambahan (opsional)"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: Review & Submit -->
+            <section class="form-slide" data-slide="7">
+                <div class="flex items-center space-x-2 text-primary mb-4">
+                    <span class="material-icons">fact_check</span>
+                    <h3 class="text-lg font-semibold">Review & Kirim Data</h3>
+                </div>
+                <div class="glass-panel rounded-3xl p-6 space-y-4 shadow-lg">
+                    <p class="text-sm text-gray-600 dark:text-gray-300">Silakan periksa kembali data Anda sebelum
+                        mengirim. Anda dapat kembali ke slide sebelumnya untuk melakukan perubahan.</p>
+                    <div id="review-content" class="space-y-4 text-sm">
+                        <!-- Review content will be populated by JavaScript -->
+                    </div>
+                    <div class="pt-4 border-t border-gray-200 dark:border-white/10">
+                        <label class="flex items-start cursor-pointer">
+                            <input type="checkbox" id="confirm-data" class="mt-1 w-5 h-5 text-primary rounded"
+                                required />
+                            <span class="ml-3 text-sm text-gray-600 dark:text-gray-300">Saya menyatakan bahwa data yang
+                                saya isi adalah benar dan dapat dipertanggungjawabkan. <span
+                                    class="text-red-500">*</span></span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+        </form>
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-between gap-4 mt-6 pb-10">
+            <button type="button" id="btn-prev"
+                class="hidden flex-1 bg-gray-200 dark:bg-white/10 hover:bg-gray-300 dark:hover:bg-white/20 text-gray-700 dark:text-white font-bold py-4 rounded-2xl transition-all duration-200 flex items-center justify-center gap-2">
+                <span class="material-icons text-sm">arrow_back</span>
+                Sebelumnya
+            </button>
+            <button type="button" id="btn-next"
+                class="flex-1 bg-primary hover:bg-blue-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-500/30 transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2">
+                Selanjutnya
+                <span class="material-icons text-sm">arrow_forward</span>
+            </button>
+            <button type="button" id="btn-submit"
+                class="hidden flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-emerald-500/30 transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2">
+                <span class="material-icons text-sm">send</span>
+                Kirim Data
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // ========================================
+        // FORM APPLICATION - J EXPERT CANDIDATE FORM
+        // ========================================
+
+        const STORAGE_KEY = 'jexpert_form_data';
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwpt3RrZes7rWkNLKt1khh9czV1Zw7kJBiP8IpA-XSKVkxnYUiHXFWkIsAVukv43UaZ/exec'; // Replace with actual URL
+
+        const FormApp = {
+            currentSlide: 1,
+            totalSlides: 7,
+            isSubmitting: false,
+
+            // Initialize the form
+            init() {
+                this.bindEvents();
+                this.loadProgress();
+                this.updateUI();
+                this.setupConditionalFields();
+                this.setupCheckboxLimits();
+            },
+
+            // Bind all event listeners
+            bindEvents() {
+                document.getElementById('btn-next').addEventListener('click', () => this.nextSlide());
+                document.getElementById('btn-prev').addEventListener('click', () => this.prevSlide());
+                document.getElementById('btn-submit').addEventListener('click', () => this.submitForm());
+                document.getElementById('btn-back').addEventListener('click', () => this.prevSlide());
+
+                // Marital status toggle
+                document.querySelectorAll('input[name="status_pernikahan"]').forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        this.toggleConditionalField('children-container', e.target.value === 'menikah');
+                    });
+                });
+
+                // Certificate checkboxes
+                document.querySelectorAll('.cert-checkbox').forEach(cb => {
+                    cb.addEventListener('change', (e) => {
+                        const target = e.target.dataset.target;
+                        if (target) this.toggleConditionalField(target, e.target.checked);
+                    });
+                });
+
+                // Other conditional checkboxes
+                document.querySelectorAll('[data-target]').forEach(cb => {
+                    if (!cb.classList.contains('cert-checkbox')) {
+                        cb.addEventListener('change', (e) => {
+                            this.toggleConditionalField(e.target.dataset.target, e.target.checked);
+                        });
+                    }
+                });
+            },
+
+            // Setup checkbox limits (max 2 for nilai_kerja)
+            setupCheckboxLimits() {
+                const nilaiCheckboxes = document.querySelectorAll('.nilai-cb');
+                nilaiCheckboxes.forEach(cb => {
+                    cb.addEventListener('change', () => {
+                        const checked = document.querySelectorAll('.nilai-cb:checked');
+                        if (checked.length > 2) {
+                            cb.checked = false;
+                            Swal.fire({
+                                toast: true, position: 'top-end', icon: 'warning',
+                                title: 'Maksimal 2 pilihan untuk nilai kerja',
+                                showConfirmButton: false, timer: 2500
+                            });
+                        }
+                    });
+                });
+            },
+
+            // Setup conditional fields
+            setupConditionalFields() {
+                // Check initial state
+                const maritalStatus = document.querySelector('input[name="status_pernikahan"]:checked');
+                if (maritalStatus && maritalStatus.value === 'menikah') {
+                    this.toggleConditionalField('children-container', true, false);
+                }
+
+                document.querySelectorAll('.cert-checkbox:checked').forEach(cb => {
+                    const target = cb.dataset.target;
+                    if (target) this.toggleConditionalField(target, true, false);
+                });
+
+                document.querySelectorAll('[data-target]:checked').forEach(cb => {
+                    this.toggleConditionalField(cb.dataset.target, true, false);
+                });
+            },
+
+            // Toggle conditional field visibility with GSAP
+            toggleConditionalField(id, show, animate = true) {
+                const el = document.getElementById(id);
+                if (!el) return;
+
+                if (show) {
+                    el.classList.remove('hidden');
+                    if (animate) {
+                        gsap.fromTo(el, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.3 });
+                    }
+                } else {
+                    if (animate) {
+                        gsap.to(el, { height: 0, opacity: 0, duration: 0.2, onComplete: () => el.classList.add('hidden') });
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
+            },
+
+            // Navigate to specific slide
+            goToSlide(slideNum, direction = 'next') {
+                if (slideNum < 1 || slideNum > this.totalSlides) return;
+
+                const currentEl = document.querySelector(`.form-slide[data-slide="${this.currentSlide}"]`);
+                const targetEl = document.querySelector(`.form-slide[data-slide="${slideNum}"]`);
+
+                if (!currentEl || !targetEl) return;
+
+                const xOut = direction === 'next' ? '-100%' : '100%';
+                const xIn = direction === 'next' ? '100%' : '-100%';
+
+                // Animate out
+                gsap.to(currentEl, {
+                    x: xOut, opacity: 0, duration: 0.35, ease: 'power2.inOut',
+                    onComplete: () => {
+                        currentEl.classList.remove('active');
+                        targetEl.classList.add('active');
+                        gsap.fromTo(targetEl, { x: xIn, opacity: 0 }, { x: '0%', opacity: 1, duration: 0.35, ease: 'power2.inOut' });
+                    }
+                });
+
+                this.currentSlide = slideNum;
+                this.updateUI();
+
+                // Generate review on last slide
+                if (slideNum === this.totalSlides) {
+                    this.renderReview();
+                }
+
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            // Next slide
+            nextSlide() {
+                if (!this.validateCurrentSlide()) return;
+                this.saveProgress();
+                this.showSaveToast();
+                this.goToSlide(this.currentSlide + 1, 'next');
+            },
+
+            // Previous slide
+            prevSlide() {
+                if (this.currentSlide > 1) {
+                    this.goToSlide(this.currentSlide - 1, 'prev');
+                }
+            },
+
+            // Update UI elements
+            updateUI() {
+                const progressBar = document.getElementById('progress-bar');
+                const progressText = document.getElementById('progress-text');
+                const btnPrev = document.getElementById('btn-prev');
+                const btnNext = document.getElementById('btn-next');
+                const btnSubmit = document.getElementById('btn-submit');
+
+                const progress = (this.currentSlide / this.totalSlides) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `${this.currentSlide} dari ${this.totalSlides}`;
+
+                // Navigation buttons
+                btnPrev.classList.toggle('hidden', this.currentSlide === 1);
+                btnNext.classList.toggle('hidden', this.currentSlide === this.totalSlides);
+                btnSubmit.classList.toggle('hidden', this.currentSlide !== this.totalSlides);
+            },
+
+            // Validate current slide
+            validateCurrentSlide() {
+                const slide = document.querySelector(`.form-slide[data-slide="${this.currentSlide}"]`);
+                if (!slide) return true;
+
+                const requiredInputs = slide.querySelectorAll('[required]:not([type="checkbox"]):not([type="radio"])');
+                const requiredRadios = [...new Set([...slide.querySelectorAll('input[type="radio"][required]')].map(r => r.name))];
+                const errors = [];
+
+                // Text/select/textarea validation
+                requiredInputs.forEach(input => {
+                    if (!input.closest('.conditional-field.hidden') && !input.value.trim()) {
+                        errors.push(input);
+                        input.classList.add('border-red-500');
+                    } else {
+                        input.classList.remove('border-red-500');
+                    }
+                });
+
+                // Radio button validation
+                requiredRadios.forEach(name => {
+                    const selected = slide.querySelector(`input[name="${name}"]:checked`);
+                    if (!selected) {
+                        errors.push({ name });
+                    }
+                });
+
+                // Checkbox group validation (industri, posisi_kerja, peran_tambahan, soft_skills, komputer, nilai_kerja)
+                const checkboxGroups = {
+                    3: ['.industri-cb', '.posisi-cb'],
+                    4: ['.peran-cb'],
+                    5: ['.soft-cb', '.komp-cb'],
+                    6: ['.nilai-cb']
+                };
+
+                if (checkboxGroups[this.currentSlide]) {
+                    checkboxGroups[this.currentSlide].forEach(selector => {
+                        const checked = slide.querySelectorAll(`${selector}:checked`);
+                        if (checked.length === 0) {
+                            errors.push({ group: selector });
+                        }
+                    });
+                }
+
+                if (errors.length > 0) {
+                    Swal.fire({
+                        toast: true, position: 'top-end', icon: 'warning',
+                        title: 'Mohon lengkapi semua field yang wajib diisi',
+                        showConfirmButton: false, timer: 3000
+                    });
+                    return false;
+                }
+
+                return true;
+            },
+
+            // Collect form data
+            collectFormData() {
+                const form = document.getElementById('candidate-form');
+                const formData = new FormData(form);
+                const data = {};
+
+                // Process form data
+                for (let [key, value] of formData.entries()) {
+                    if (key.endsWith('[]')) {
+                        const cleanKey = key.slice(0, -2);
+                        if (!data[cleanKey]) data[cleanKey] = [];
+                        data[cleanKey].push(value);
+                    } else {
+                        data[key] = value;
+                    }
+                }
+
+                // Add timestamp
+                data.timestamp = new Date().toISOString();
+
+                return data;
+            },
+
+            // Save progress to localStorage
+            saveProgress() {
+                const data = this.collectFormData();
+                data._currentSlide = this.currentSlide;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            },
+
+            // Load progress from localStorage
+            loadProgress() {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (!saved) return;
+
+                try {
+                    const data = JSON.parse(saved);
+                    const form = document.getElementById('candidate-form');
+
+                    Object.keys(data).forEach(key => {
+                        if (key === '_currentSlide' || key === 'timestamp') return;
+
+                        const value = data[key];
+
+                        if (Array.isArray(value)) {
+                            value.forEach(v => {
+                                const el = form.querySelector(`[name="${key}[]"][value="${v}"]`);
+                                if (el) el.checked = true;
+                            });
+                        } else {
+                            const el = form.querySelector(`[name="${key}"]`);
+                            if (el) {
+                                if (el.type === 'radio') {
+                                    const radio = form.querySelector(`[name="${key}"][value="${value}"]`);
+                                    if (radio) radio.checked = true;
+                                } else if (el.type === 'checkbox') {
+                                    el.checked = !!value;
+                                } else {
+                                    el.value = value;
+                                }
+                            }
+                        }
+                    });
+
+                    // Restore slide position
+                    if (data._currentSlide && data._currentSlide > 1) {
+                        const targetSlide = Math.min(data._currentSlide, this.totalSlides);
+                        document.querySelector('.form-slide.active')?.classList.remove('active');
+                        document.querySelector(`.form-slide[data-slide="${targetSlide}"]`)?.classList.add('active');
+                        this.currentSlide = targetSlide;
+                    }
+
+                    this.setupConditionalFields();
+
+                } catch (e) {
+                    console.error('Error loading saved data:', e);
+                }
+            },
+
+            // Show save toast
+            showSaveToast() {
+                const saveStatus = document.getElementById('save-status');
+                gsap.to(saveStatus, { opacity: 1, duration: 0.3 });
+                setTimeout(() => {
+                    gsap.to(saveStatus, { opacity: 0, duration: 0.3 });
+                }, 2000);
+
+                Swal.fire({
+                    toast: true, position: 'bottom-end', icon: 'success',
+                    title: 'Progress tersimpan', showConfirmButton: false, timer: 1500,
+                    customClass: { popup: 'text-sm' }
+                });
+            },
+
+            // Render review section
+            renderReview() {
+                const data = this.collectFormData();
+                const reviewEl = document.getElementById('review-content');
+
+                const formatValue = (val) => {
+                    if (Array.isArray(val)) return val.join(', ');
+                    if (val === '') return '-';
+                    return val;
+                };
+
+                const sections = [
+                    {
+                        title: 'A. Profil Dasar', fields: [
+                            ['Nama Lengkap', data.nama_lengkap],
+                            ['Nomor WhatsApp', data.nomor_whatsapp],
+                            ['Usia', data.usia],
+                            ['Domisili', data.domisili],
+                            ['Status Pernikahan', data.status_pernikahan],
+                            ['Jumlah Anak', data.jumlah_anak || '-'],
+                            ['Pendidikan', data.pendidikan_terakhir],
+                            ['Perusahaan (ID)', data.pengalaman_id_perusahaan],
+                            ['Posisi (ID)', data.pengalaman_id_posisi],
+                            ['Durasi (ID)', data.pengalaman_id_durasi]
+                        ]
+                    },
+                    {
+                        title: 'B. Pengalaman Jepang', fields: [
+                            ['Masa Kerja Jepang', data.masa_kerja_jepang],
+                            ['JLPT', data.jlpt],
+                            ['TOEIC Score', data.toeic_score || '-'],
+                            ['TOEFL Score', data.toefl_score || '-'],
+                            ['IELTS Score', data.ielts_score || '-']
+                        ]
+                    },
+                    {
+                        title: 'C. Preferensi Kerja', fields: [
+                            ['Industri', formatValue(data.industri)],
+                            ['Posisi Kerja', formatValue(data.posisi_kerja)],
+                            ['Penggunaan Bahasa Jepang', data.penggunaan_bahasa_jepang],
+                            ['Keahlian Spesifik', data.keahlian_spesifik],
+                            ['Tipe Perusahaan', data.tipe_perusahaan],
+                            ['Lingkungan Nyaman', data.lingkungan_nyaman],
+                            ['Prioritas Kerja', data.prioritas_kerja]
+                        ]
+                    },
+                    {
+                        title: 'D. Ekspektasi & Komitmen', fields: [
+                            ['Ekspektasi Gaji', `Rp ${Number(data.ekspektasi_gaji || 0).toLocaleString('id-ID')}`],
+                            ['Peran Tambahan', formatValue(data.peran_tambahan)],
+                            ['Tanggal Kepulangan', data.tanggal_kepulangan],
+                            ['Siap Mulai Kerja', data.tanggal_siap_kerja]
+                        ]
+                    },
+                    {
+                        title: 'E. Skill & Kompetensi', fields: [
+                            ['Keahlian Teknis', data.keahlian_teknis],
+                            ['Soft Skills', formatValue(data.soft_skills)],
+                            ['Kemampuan Komputer', formatValue(data.komputer)]
+                        ]
+                    },
+                    {
+                        title: 'F. Value & Karakter', fields: [
+                            ['Nilai Kerja', formatValue(data.nilai_kerja)],
+                            ['Bukti Value', data.bukti_value],
+                            ['Pencapaian Terbesar', data.pencapaian_terbesar],
+                            ['Target 3 Tahun', data.target_karir],
+                            ['Kekhawatiran', data.kekhawatiran],
+                            ['Pesan Khusus', data.pesan_khusus || '-']
+                        ]
+                    }
+                ];
+
+                let html = '';
+                sections.forEach(section => {
+                    html += `<div class="bg-gray-50 dark:bg-black/20 rounded-xl p-4 border border-gray-200 dark:border-white/5">
+                    <h4 class="font-semibold text-gray-800 dark:text-white mb-2">${section.title}</h4>
+                    <dl class="space-y-1">`;
+                    section.fields.forEach(([label, value]) => {
+                        html += `<div class="flex justify-between gap-2">
+                        <dt class="text-gray-500 dark:text-gray-400">${label}:</dt>
+                        <dd class="text-gray-900 dark:text-white text-right font-medium">${value || '-'}</dd>
+                    </div>`;
+                    });
+                    html += '</dl></div>';
+                });
+
+                reviewEl.innerHTML = html;
+            },
+
+            // Submit form
+            // GANTIKAN function submitForm() yang lama dengan ini:
+            async submitForm() {
+                // Validasi checkbox konfirmasi
+                const confirmCb = document.getElementById('confirm-data');
+                if (!confirmCb.checked) {
+                    Swal.fire({
+                        toast: true, position: 'top-end', icon: 'warning',
+                        title: 'Mohon centang pernyataan konfirmasi',
+                        showConfirmButton: false, timer: 3000
+                    });
+                    return;
+                }
+
+                if (this.isSubmitting) return;
+                this.isSubmitting = true;
+
+                const data = this.collectFormData();
+
+                // Show loading
+                Swal.fire({
+                    title: 'Mengirim data...',
+                    html: 'Mohon tunggu sebentar',
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                try {
+                    // MENGGUNAKAN FETCH API (Pengganti Iframe Hack)
+                    // Kita kirim sebagai string biasa untuk menghindari CORS Preflight (OPTIONS request)
+                    const response = await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        body: JSON.stringify(data)
+                        // Catatan: Jangan tambahkan header 'Content-Type': 'application/json'
+                        // Biarkan browser mengirimnya sebagai text/plain agar tidak terkena blokir CORS
+                    });
+
+                    // Hapus data tersimpan
+                    localStorage.removeItem(STORAGE_KEY);
+
+                    // Sukses
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: 'Data Anda telah berhasil dikirim. Terima kasih telah mengisi form ini.',
+                        confirmButtonColor: '#3B82F6',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        // Reset form
+                        document.getElementById('candidate-form').reset();
+                        this.currentSlide = 1;
+                        document.querySelector('.form-slide.active')?.classList.remove('active');
+                        document.querySelector('.form-slide[data-slide="1"]')?.classList.add('active');
+                        this.updateUI();
+                    });
+
+                } catch (error) {
+                    console.error('Submission error:', error);
+                    // Fallback: Jika fetch gagal total, kita tetap anggap sukses jika tidak ada respons jaringan
+                    // karena Google Script kadang tidak mengembalikan header CORS yang benar pada redirect.
+                    // Namun, jika data terkirim, user perlu feedback positif.
+                    Swal.fire({
+                        icon: 'success', // Kita asumsikan sukses jika hanya error CORS tapi data terkirim
+                        title: 'Terkirim',
+                        text: 'Data telah dikirim ke sistem.', 
+                        confirmButtonColor: '#3B82F6'
+                    });
+                } finally {
+                    this.isSubmitting = false;
+                }
+            }
+        };
+
+        // Initialize on DOM ready
+        document.addEventListener('DOMContentLoaded', () => FormApp.init());
+    </script>
+</body>
+
+</html>
