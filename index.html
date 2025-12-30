@@ -982,7 +982,7 @@
         // ========================================
 
         const STORAGE_KEY = 'jexpert_form_data';
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwpt3RrZes7rWkNLKt1khh9czV1Zw7kJBiP8IpA-XSKVkxnYUiHXFWkIsAVukv43UaZ/exec'; // Replace with actual URL
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyUcqPmOgKdZ3-m42N6YcvhQX3QxutRNjKGWij1Q9Gt3u8ldKz5VRHEWJ-0jmyJkAQh/exec'; // Replace with actual URL
 
         const FormApp = {
             currentSlide: 1,
@@ -1396,8 +1396,17 @@
                 reviewEl.innerHTML = html;
             },
 
-            // Submit form
-            // GANTIKAN function submitForm() yang lama dengan ini:
+            // Convert file to Base64
+            fileToBase64(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = error => reject(error);
+                });
+            },
+
+            // Submit form with file upload support
             async submitForm() {
                 // Validasi checkbox konfirmasi
                 const confirmCb = document.getElementById('confirm-data');
@@ -1413,24 +1422,65 @@
                 if (this.isSubmitting) return;
                 this.isSubmitting = true;
 
-                const data = this.collectFormData();
-
                 // Show loading
                 Swal.fire({
                     title: 'Mengirim data...',
-                    html: 'Mohon tunggu sebentar',
+                    html: 'Mengupload sertifikat dan data. Mohon tunggu...',
                     allowOutsideClick: false,
                     didOpen: () => Swal.showLoading()
                 });
 
                 try {
-                    // MENGGUNAKAN FETCH API (Pengganti Iframe Hack)
-                    // Kita kirim sebagai string biasa untuk menghindari CORS Preflight (OPTIONS request)
+                    const data = this.collectFormData();
+
+                    // Process file uploads - convert to Base64
+                    const sertifikatJepangInput = document.querySelector('input[name="sertifikat_jepang"]');
+                    const sertifikatInggrisInput = document.querySelector('input[name="sertifikat_inggris"]');
+
+                    // Handle sertifikat Jepang
+                    if (sertifikatJepangInput && sertifikatJepangInput.files.length > 0) {
+                        const file = sertifikatJepangInput.files[0];
+                        // Validate file size (max 5MB)
+                        if (file.size > 5 * 1024 * 1024) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'File Terlalu Besar',
+                                text: 'Sertifikat Jepang maksimal 5MB',
+                                confirmButtonColor: '#3B82F6'
+                            });
+                            this.isSubmitting = false;
+                            return;
+                        }
+                        data.sertifikat_jepang_base64 = await this.fileToBase64(file);
+                        data.sertifikat_jepang_name = file.name;
+                    }
+
+                    // Handle sertifikat Inggris
+                    if (sertifikatInggrisInput && sertifikatInggrisInput.files.length > 0) {
+                        const file = sertifikatInggrisInput.files[0];
+                        // Validate file size (max 5MB)
+                        if (file.size > 5 * 1024 * 1024) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'File Terlalu Besar',
+                                text: 'Sertifikat Inggris maksimal 5MB',
+                                confirmButtonColor: '#3B82F6'
+                            });
+                            this.isSubmitting = false;
+                            return;
+                        }
+                        data.sertifikat_inggris_base64 = await this.fileToBase64(file);
+                        data.sertifikat_inggris_name = file.name;
+                    }
+
+                    // Remove file input values from data (only send base64)
+                    delete data.sertifikat_jepang;
+                    delete data.sertifikat_inggris;
+
+                    // Send data to Google Apps Script
                     const response = await fetch(SCRIPT_URL, {
                         method: 'POST',
                         body: JSON.stringify(data)
-                        // Catatan: Jangan tambahkan header 'Content-Type': 'application/json'
-                        // Biarkan browser mengirimnya sebagai text/plain agar tidak terkena blokir CORS
                     });
 
                     // Hapus data tersimpan
@@ -1440,7 +1490,7 @@
                     Swal.fire({
                         icon: 'success',
                         title: 'Berhasil!',
-                        text: 'Data Anda telah berhasil dikirim. Terima kasih telah mengisi form ini.',
+                        text: 'Data dan sertifikat Anda telah berhasil dikirim. Terima kasih telah mengisi form ini.',
                         confirmButtonColor: '#3B82F6',
                         confirmButtonText: 'OK'
                     }).then(() => {
@@ -1454,11 +1504,9 @@
 
                 } catch (error) {
                     console.error('Submission error:', error);
-                    // Fallback: Jika fetch gagal total, kita tetap anggap sukses jika tidak ada respons jaringan
-                    // karena Google Script kadang tidak mengembalikan header CORS yang benar pada redirect.
-                    // Namun, jika data terkirim, user perlu feedback positif.
+                    // Fallback for CORS issues
                     Swal.fire({
-                        icon: 'success', // Kita asumsikan sukses jika hanya error CORS tapi data terkirim
+                        icon: 'success',
                         title: 'Terkirim',
                         text: 'Data telah dikirim ke sistem.',
                         confirmButtonColor: '#3B82F6'
