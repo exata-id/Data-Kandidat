@@ -168,6 +168,13 @@
                             class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
                             placeholder="e.g. 081234567890" />
                     </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Email
+                            <span class="text-red-500">*</span></label>
+                        <input type="email" name="email" required
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                            placeholder="e.g. nama@email.com" />
+                    </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div class="space-y-1">
                             <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Usia <span
@@ -222,19 +229,27 @@
                     <div class="pt-2">
                         <label
                             class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1 block mb-2">Pengalaman
-                            Kerja di Indonesia <span class="text-red-500">*</span></label>
+                            Kerja di Indonesia <span class="text-gray-400">(Opsional)</span></label>
                         <div
                             class="bg-gray-50 dark:bg-black/20 rounded-xl p-4 space-y-3 border border-gray-200 dark:border-white/5">
-                            <input type="text" name="pengalaman_id_perusahaan" required
+                            <input type="text" name="pengalaman_id_perusahaan"
                                 class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-primary outline-none"
                                 placeholder="Nama Perusahaan" />
-                            <input type="text" name="pengalaman_id_posisi" required
+                            <input type="text" name="pengalaman_id_posisi"
                                 class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-primary outline-none"
                                 placeholder="Posisi" />
-                            <input type="text" name="pengalaman_id_durasi" required
+                            <input type="text" name="pengalaman_id_durasi"
                                 class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-primary outline-none"
                                 placeholder="Lama bekerja (e.g. 2 tahun)" />
                         </div>
+                    </div>
+                    <div class="space-y-1 pt-2">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Nama LPK Bahasa
+                            Jepang
+                            <span class="text-red-500">*</span></label>
+                        <input type="text" name="lpk_jepang" required
+                            class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                            placeholder="Sebutkan LPK bahasa Jepang tempat Anda belajar sebelum berangkat ke Jepang" />
                     </div>
                 </div>
             </section>
@@ -361,6 +376,29 @@
                             </label>
                         </div>
                     </div>
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium text-gray-500 uppercase tracking-wider ml-1">Upload Sertifikat
+                            <span class="text-gray-400">(Opsional)</span></label>
+                        <div class="space-y-3">
+                            <div
+                                class="bg-gray-50 dark:bg-black/20 rounded-xl p-4 border border-gray-200 dark:border-white/5">
+                                <label
+                                    class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-2">Sertifikat
+                                    Bahasa Jepang (JLPT/NAT-TEST)</label>
+                                <input type="file" name="sertifikat_jepang" accept=".pdf,.jpg,.jpeg,.png"
+                                    class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 dark:file:bg-purple-900/30 dark:file:text-purple-300" />
+                            </div>
+                            <div
+                                class="bg-gray-50 dark:bg-black/20 rounded-xl p-4 border border-gray-200 dark:border-white/5">
+                                <label
+                                    class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-2">Sertifikat
+                                    Bahasa Inggris (TOEIC/TOEFL/IELTS)</label>
+                                <input type="file" name="sertifikat_inggris" accept=".pdf,.jpg,.jpeg,.png"
+                                    class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 dark:file:bg-purple-900/30 dark:file:text-purple-300" />
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 ml-1">Format: PDF, JPG, PNG (Maks. 5MB)</p>
+                    </div>
                 </div>
             </section>
 
@@ -459,6 +497,18 @@
                                     class="posisi-cb w-5 h-5 text-emerald-600 rounded" />
                                 <span class="ml-3 text-sm">Leader / Supervisor (Manajemen Orang)</span>
                             </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="posisi_kerja[]" value="lainnya"
+                                    class="posisi-cb w-5 h-5 text-emerald-600 rounded"
+                                    data-target="posisi-kerja-lainnya" />
+                                <span class="ml-3 text-sm">Lainnya</span>
+                            </label>
+                            <div id="posisi-kerja-lainnya" class="conditional-field hidden">
+                                <input type="text" name="posisi_kerja_lainnya"
+                                    class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-emerald-500 outline-none"
+                                    placeholder="Sebutkan posisi kerja lainnya" />
+                            </div>
                         </div>
                     </div>
                     <div class="space-y-3">
@@ -499,24 +549,22 @@
                         <div class="space-y-2">
                             <label
                                 class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
-                                <input type="radio" name="tipe_perusahaan" value="nikkei" required
+                                <input type="radio" name="tipe_perusahaan" value="pma_jepang" required
                                     class="mt-1 w-4 h-4 text-emerald-600" />
-                                <span class="ml-3 text-sm">Perusahaan Jepang Besar (Nikkei) yang sangat disiplin dan
-                                    kaku</span>
+                                <span class="ml-3 text-sm">Perusahaan 100% kepemilikan asal Jepang (Perusahaan Modal
+                                    Asing)</span>
                             </label>
                             <label
                                 class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
                                 <input type="radio" name="tipe_perusahaan" value="joint_venture"
                                     class="mt-1 w-4 h-4 text-emerald-600" />
-                                <span class="ml-3 text-sm">Perusahaan Jepang-Indonesia (Joint Venture) yang lebih
-                                    fleksibel</span>
+                                <span class="ml-3 text-sm">Perusahaan gabungan Jepang-Indonesia (Joint Venture)</span>
                             </label>
                             <label
                                 class="radio-card flex items-start cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
                                 <input type="radio" name="tipe_perusahaan" value="lokal"
                                     class="mt-1 w-4 h-4 text-emerald-600" />
-                                <span class="ml-3 text-sm">Perusahaan Lokal yang sedang berkembang dan butuh standar
-                                    Jepang</span>
+                                <span class="ml-3 text-sm">Perusahaan 100% kepemilikan asal Indonesia (Lokal)</span>
                             </label>
                         </div>
                     </div>
@@ -751,11 +799,22 @@
                                 <span class="ml-2 text-sm">Photoshop</span>
                             </label>
                             <label
-                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 col-span-2">
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
                                 <input type="checkbox" name="komputer[]" value="tidak_terbiasa"
                                     class="komp-cb w-4 h-4 text-cyan-600 rounded" />
                                 <span class="ml-2 text-sm">Tidak Terbiasa</span>
                             </label>
+                            <label
+                                class="checkbox-card flex items-center cursor-pointer p-3 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                <input type="checkbox" name="komputer[]" value="lainnya"
+                                    class="komp-cb w-4 h-4 text-cyan-600 rounded" data-target="komputer-lainnya" />
+                                <span class="ml-2 text-sm">Lainnya</span>
+                            </label>
+                        </div>
+                        <div id="komputer-lainnya" class="conditional-field hidden">
+                            <input type="text" name="komputer_lainnya"
+                                class="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-cyan-500 outline-none"
+                                placeholder="Sebutkan software/aplikasi lainnya" />
                         </div>
                     </div>
                 </div>
@@ -1259,14 +1318,16 @@
                         title: 'A. Profil Dasar', fields: [
                             ['Nama Lengkap', data.nama_lengkap],
                             ['Nomor WhatsApp', data.nomor_whatsapp],
+                            ['Email', data.email],
                             ['Usia', data.usia],
                             ['Domisili', data.domisili],
                             ['Status Pernikahan', data.status_pernikahan],
                             ['Jumlah Anak', data.jumlah_anak || '-'],
                             ['Pendidikan', data.pendidikan_terakhir],
-                            ['Perusahaan (ID)', data.pengalaman_id_perusahaan],
-                            ['Posisi (ID)', data.pengalaman_id_posisi],
-                            ['Durasi (ID)', data.pengalaman_id_durasi]
+                            ['Perusahaan (ID)', data.pengalaman_id_perusahaan || '-'],
+                            ['Posisi (ID)', data.pengalaman_id_posisi || '-'],
+                            ['Durasi (ID)', data.pengalaman_id_durasi || '-'],
+                            ['LPK Bahasa Jepang', data.lpk_jepang]
                         ]
                     },
                     {
@@ -1282,6 +1343,7 @@
                         title: 'C. Preferensi Kerja', fields: [
                             ['Industri', formatValue(data.industri)],
                             ['Posisi Kerja', formatValue(data.posisi_kerja)],
+                            ['Posisi Kerja Lainnya', data.posisi_kerja_lainnya || '-'],
                             ['Penggunaan Bahasa Jepang', data.penggunaan_bahasa_jepang],
                             ['Keahlian Spesifik', data.keahlian_spesifik],
                             ['Tipe Perusahaan', data.tipe_perusahaan],
@@ -1301,7 +1363,8 @@
                         title: 'E. Skill & Kompetensi', fields: [
                             ['Keahlian Teknis', data.keahlian_teknis],
                             ['Soft Skills', formatValue(data.soft_skills)],
-                            ['Kemampuan Komputer', formatValue(data.komputer)]
+                            ['Kemampuan Komputer', formatValue(data.komputer)],
+                            ['Komputer Lainnya', data.komputer_lainnya || '-']
                         ]
                     },
                     {
@@ -1397,7 +1460,7 @@
                     Swal.fire({
                         icon: 'success', // Kita asumsikan sukses jika hanya error CORS tapi data terkirim
                         title: 'Terkirim',
-                        text: 'Data telah dikirim ke sistem.', 
+                        text: 'Data telah dikirim ke sistem.',
                         confirmButtonColor: '#3B82F6'
                     });
                 } finally {
